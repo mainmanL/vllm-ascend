@@ -79,12 +79,9 @@ class LwdWorkerBase(NPUWorker):
         scramble = getattr(features, "scramble", None)
         if scramble is None or not scramble.enable:
             return
-        if not scramble.device_id or not scramble.custom_factor:
-            raise ValueError("[LWD] feature_ctrl.scramble.enable requires both device_id and custom_factor")
-        lwd_get_payload_scrambler(
-            device_id=scramble.device_id,
-            custom_factor=scramble.custom_factor,
-        )
+        # An unset custom_factor (None or empty) selects the scrambler's
+        # built-in default constant; only scramble.enable gates the feature.
+        lwd_get_payload_scrambler(custom_factor=scramble.custom_factor or "")
 
     def lwd_model_runner_kind(self) -> str:
         return self.model_runner.runner_kind
